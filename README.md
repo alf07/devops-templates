@@ -14,10 +14,11 @@
   - [`ssh_matrix.yml`](github/ssh_matrix.yml) — деплой на сервер через `rsync` и выполнение команд по SSH (очистка кеша, перезапуск).
   - [`ftp.yml`](github/ftp.yml) — деплой на сервер по FTP и выполнение команд по SSH (сборка фронтенда, очистка кеша).
   - [`laravel.yml`](github/laravel.yml) — деплой Laravel по FTP и SSH с проверкой синтаксиса PHP, запуском тестов, установкой зависимостей и обновлением кеша.
-- **`scripts/`** — bash-скрипты для администрирования:
-  - [`check_ssl.sh`](scripts/check_ssl.sh) — мониторинг срока действия SSL-сертификата с уведомлением в Telegram.
-  - [`check_http.sh`](scripts/check_http.sh) — мониторинг HTTP-статуса сайта с уведомлением в Telegram.
-  - [`sudo_monitor.sh`](scripts/sudo_monitor.sh) — мониторинг использования `sudo` в реальном времени с уведомлением в Telegram.
+- **`sh_script/`** — bash-скрипты для администрирования:
+  - [`check_ssl.sh`](sh_script/check_ssl.sh) — мониторинг срока действия SSL-сертификата с уведомлением в Telegram.
+  - [`check_http.sh`](sh_script/check_http.sh) — мониторинг HTTP-статуса сайта с уведомлением в Telegram.
+  - [`sudo_monitor.sh`](sh_script/sudo_monitor.sh) — мониторинг использования `sudo` в реальном времени с уведомлением в Telegram.
+  - [`clean_logs.sh`](sh_script/clean_logs.sh) — регулярная очистка и обнуление логов на сервере с уведомлением об освобождённом месте в Telegram.
 
 ---
 
@@ -75,13 +76,32 @@
 5. Дайте скрипту права на выполнение:
 
    ```bash
-   chmod +x check_*.sh
+   chmod +x *.sh
    ```
 
 6. Запустите вручную для проверки:
 
    ```bash
-   ./scripts/check_ssl.sh example.com 443
-   ./scripts/check_http.sh example.com
-   ./scripts/sudo_monitor.sh
+   ./sh_script/check_ssl.sh example.com 443
+   ./sh_script/check_http.sh example.com
+   ./sh_script/sudo_monitor.sh
+   ./sh_script/clean_logs.sh
    ```
+
+#### Очистка логов (`clean_logs.sh`)
+
+Скрипт `clean_logs.sh` предназначен для регулярного обслуживания сервера: обнуления активных логов без перезапуска служб и удаления устаревших лог-файлов.
+
+Последовательность выполнения:
+
+1. Замер занятого дискового пространства на корневом разделе до очистки.
+2. Обнуление активных текстовых логов (Nginx, PHP, MySQL, Laravel) без разрыва файловых дескрипторов.
+3. Поиск и удаление архивных или старых логов старше заданного количества дней (`days_to_keep`).
+4. Подсчёт освобождённого места и отправка сводного отчёта в Telegram.
+
+**Перед использованием:**
+
+- Отредактируйте списки `truncate_files` и `clean_dirs` под структуру каталогов вашего сервера.
+- Укажите срок хранения старых файлов в переменной `days_to_keep` (по умолчанию `14` дней).
+- Заполните `bot_token` и `chat_id` для отправки отчётов.
+- Настройте запуск от `root` через `cron` (например, каждое воскресенье в 04:00): `0 4 * * 0 /path/to/sh_script/clean_logs.sh`.
