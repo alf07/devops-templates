@@ -1,4 +1,5 @@
-![DevOps Templates](https://github.com/user-attachments/assets/bbba9363-6349-4fa5-9829-a77c9329628c)
+<img width="1280" height="630" alt="cover_devops_templates_editorial" src="https://github.com/user-attachments/assets/eb2bb992-4940-4477-b040-13a8050fa9b4" />
+
 
 # DevOps Templates
 
